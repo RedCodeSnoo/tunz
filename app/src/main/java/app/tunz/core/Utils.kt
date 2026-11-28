@@ -62,6 +62,23 @@ object ArtistNames {
             .trim()
             .ifBlank { "Artiste inconnu" }
     }
+
+    private val noise = Regex(
+        """\s*[(\[](official|officiel|clip|lyrics?|paroles|audio|video|vidéo|visualizer|hd|hq|4k|music video)[^)\]]*[)\]]""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * Titre propre pour le MP3 : retire « Artiste - » quand il répète l'artiste,
+     * et les mentions du type « (Official Video) », « [Lyrics] », « (Clip officiel) ».
+     */
+    fun cleanTitle(title: String, artist: String): String {
+        var t = title.trim()
+        val parts = t.split(" - ", " – ", " — ", limit = 2)
+        if (parts.size == 2 && parts[0].trim().equals(artist.trim(), ignoreCase = true)) t = parts[1]
+        t = t.replace(noise, "").trim()
+        return t.ifBlank { title.trim() }
+    }
 }
 
 sealed interface YoutubeLink {

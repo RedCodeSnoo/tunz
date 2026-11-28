@@ -36,7 +36,7 @@ data class DownloadRequest(
         fun of(v: SearchItem.Video, playlistIds: List<Long> = emptyList(), position: Int? = null, title: String? = null, artist: String? = null) =
             DownloadRequest(
                 videoId = v.videoId,
-                title = title?.takeIf { it.isNotBlank() } ?: v.title,
+                title = title?.takeIf { it.isNotBlank() } ?: app.tunz.core.ArtistNames.cleanTitle(v.title, artist?.takeIf { it.isNotBlank() } ?: v.artist),
                 artist = artist?.takeIf { it.isNotBlank() } ?: v.artist,
                 thumbnailUrl = v.thumbnailUrl,
                 durationSec = v.durationSec,

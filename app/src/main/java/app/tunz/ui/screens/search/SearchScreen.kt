@@ -102,7 +102,7 @@ fun SearchScreen(
             IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Paramètres") }
         }
 
-        val showSuggestions = focused && (state.query != state.submittedQuery || state.results.isEmpty())
+        val showSuggestions = focused && (state.query != state.submittedQuery || (state.results.isEmpty() && state.error == null && !state.loading))
         if (showSuggestions) {
             SuggestionList(
                 query = state.query,
@@ -176,7 +176,7 @@ fun SearchScreen(
     renameFor?.let { v ->
         RenameDialog(
             title = "Nom du MP3",
-            initialTitle = v.title,
+            initialTitle = app.tunz.core.ArtistNames.cleanTitle(v.title, v.artist),
             initialArtist = v.artist,
             confirmLabel = "Télécharger",
             onConfirm = { t, a -> viewModel.actions.download(v, title = t, artist = a) },

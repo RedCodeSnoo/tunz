@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -113,7 +113,7 @@ fun PlaylistsScreen(
             item {
                 AutoRow(Icons.Default.Favorite, AutoPlaylist.FAVORITES.title) { onOpen(AutoPlaylist.FAVORITES.id) }
                 AutoRow(Icons.Default.TrendingUp, AutoPlaylist.MOST_PLAYED.title) { onOpen(AutoPlaylist.MOST_PLAYED.id) }
-                AutoRow(Icons.Default.NewReleases, AutoPlaylist.RECENT.title) { onOpen(AutoPlaylist.RECENT.id) }
+                AutoRow(Icons.Default.Schedule, AutoPlaylist.RECENT.title) { onOpen(AutoPlaylist.RECENT.id) }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
             }
             val list = playlists

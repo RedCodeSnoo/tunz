@@ -92,8 +92,8 @@ class SettingsViewModel @Inject constructor(
         messenger.show("Mise à jour de yt-dlp…")
         val result = ytDlp.update()
         messenger.show(
-            if (result == YtDlpUpdateResult.UPDATED) "yt-dlp mis à jour (version ${ytDlp.version.value})"
-            else "yt-dlp est déjà à jour (version ${ytDlp.version.value})"
+            if (result == YtDlpUpdateResult.UPDATED) "yt-dlp mis à jour : ${ytDlp.version.value?.removePrefix("yt-dlp ")}"
+            else "yt-dlp est déjà à jour (${ytDlp.version.value?.removePrefix("yt-dlp ")})"
         )
     }
 
