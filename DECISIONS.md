@@ -12,7 +12,7 @@ Ce fichier liste les choix faits quand le cahier des charges ne précisait pas u
 
 - AGP 9.5.3 (Kotlin intégré à AGP, pas de plugin `kotlin-android`), Kotlin 2.4.21, Gradle 9.9.3, KSP 2.3.14, Hilt 2.60.1.
 - **compileSdk 37.2** (Compose 1.13 l'exige) et **targetSdk 37** (Android 17, dernière version stable). minSdk 29.
-- `isMinifyEnabled = false` en release : NewPipeExtractor (Rhino, réflexion) et Jackson supportent mal R8 sans règles fines. L'essentiel du poids vient de toute façon de Python et ffmpeg.
+- **R8 activé en release** (`proguard-rules.pro` conserve NewPipeExtractor, Rhino, nanojson, protobuf, youtubedl-android et Jackson) : l'APK passe d'environ 121 Mo à environ 66 Mo. Testé sur l'émulateur : la recherche, le streaming et le téléchargement fonctionnent en version minifiée.
 - `extractNativeLibs="true"` dans le manifeste et `useLegacyPackaging = true` pour les jniLibs, comme le demande youtubedl-android. AGP affiche un avertissement sur l'attribut du manifeste, sans conséquence.
 - Un APK par architecture (arm64-v8a, armeabi-v7a). Pour tester sur un émulateur : `gradlew assembleDebug -Ptunz.abis=x86_64`.
 - La version de l'app vient du tag Git en CI (`v1.2.3` → versionName 1.2.3, versionCode 10203). Le build debug a le suffixe `.debug` : il s'installe à côté de la version release.
@@ -24,7 +24,7 @@ Ce fichier liste les choix faits quand le cahier des charges ne précisait pas u
 - yt-dlp télécharge et convertit dans le cache de l'app. L'app écrit ensuite elle-même les tags ID3, puis copie le MP3 dans `Musique/Tunz/` via MediaStore (`RELATIVE_PATH`, `IS_PENDING`). Aucune permission de stockage n'est nécessaire pour écrire.
 - **Tags ID3 écrits par l'app** (classe `Id3`, ID3v2.3 en UTF-16) plutôt qu'avec jaudiotagger, qui dépend d'API Java absentes d'Android. On écrit le titre, l'artiste, la durée (TLEN), la pochette (APIC) et un champ `TXXX:TUNZ_ID` avec l'ID YouTube, qui sert à retrouver le morceau au rescannage.
 - **Pochette** : meilleure miniature YouTube disponible (maxres → sd → hq → mq), recadrée en carré au centre. Pour les miniatures 4:3, le recadrage évite les bandes noires. La pochette est aussi gardée dans le stockage interne de l'app, pour l'affichage hors ligne.
-- **Artiste par défaut** : nom de la chaîne, sans « - Topic » ni « VEVO ». Titre = titre de la vidéo. Les deux se corrigent avant ou après le téléchargement.
+- **Artiste par défaut** : nom de la chaîne, sans « - Topic » ni « VEVO ». **Titre** : titre de la vidéo, sans le préfixe « Artiste - » quand il répète l'artiste, et sans les mentions « (Official Video) », « [Lyrics] », « (Clip officiel) »… (sinon on obtenait « Daft Punk - Daft Punk - One More Time (Official Audio).mp3 »). Les deux se corrigent avant ou après le téléchargement.
 - Nom de fichier : `Artiste - Titre.mp3`, caractères interdits remplacés par des espaces, 90 caractères maximum par partie. Si le nom existe déjà, on ajoute « (2) », « (3) »…
 - File : WorkManager (un travail unique par vidéo) avec service au premier plan de type `dataSync` et notification de progression. Le nombre de téléchargements simultanés (1 à 3, 2 par défaut) est limité par un sémaphore partagé.
 - « Wi-Fi seulement » = contrainte WorkManager `UNMETERED`. Si l'option change, les téléchargements en attente sont replanifiés.
@@ -40,6 +40,7 @@ Ce fichier liste les choix faits quand le cahier des charges ne précisait pas u
 
 ## Lecteur
 
+- Les MediaItems envoyés par le MediaController arrivent dans la session sans identifiant ni métadonnées (seule `requestMetadata.mediaUri` est transmise). Comme l'interface et le service tournent dans le même processus, un registre (`PlayableRegistry`) retrouve l'élément complet à partir de son URI.
 - Un seul ExoPlayer dans un `MediaSessionService`. Il gère le focus audio : pause pendant un appel puis reprise, volume baissé pendant une notification ou un GPS. Il met aussi en pause quand on débranche les écouteurs (`AUDIO_BECOMING_NOISY`). Les boutons des écouteurs passent par la MediaSession.
 - Aléatoire et mode de répétition sont enregistrés dans DataStore. La file (avec les métadonnées) et la position sont enregistrées dans `queue.json` : à chaque changement, toutes les 10 s pendant la lecture, et à la fermeture. La file est restaurée au lancement. `onPlaybackResumption` est aussi implémenté (bouton lecture des écouteurs quand l'app est fermée).
 - « Précédent » revient au début si le morceau joue depuis plus de 3 s.
