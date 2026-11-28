@@ -70,6 +70,14 @@
             android:name=".data.update.InstallResultReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".data.update.PackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Service au premier plan de WorkManager pour les téléchargements -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

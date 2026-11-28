@@ -71,6 +71,9 @@ class TunzApp : Application(), Configuration.Provider, SingletonImageLoader.Fact
     private fun createNotificationChannels() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_UPDATES, "Mises à jour de l'app", NotificationManager.IMPORTANCE_DEFAULT)
+        )
+        nm.createNotificationChannel(
             NotificationChannel(CHANNEL_DOWNLOADS, "Téléchargements", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "Progression des téléchargements MP3"
                 setShowBadge(false)
@@ -80,5 +83,6 @@ class TunzApp : Application(), Configuration.Provider, SingletonImageLoader.Fact
 
     companion object {
         const val CHANNEL_DOWNLOADS = "downloads"
+        const val CHANNEL_UPDATES = "app_updates"
     }
 }

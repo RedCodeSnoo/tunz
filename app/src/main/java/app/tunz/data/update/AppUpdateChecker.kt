@@ -238,3 +238,23 @@ class InstallResultReceiver : BroadcastReceiver() {
         checker.onInstallResult(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
     }
 }
+
+/** Après une mise à jour, Android ferme l'app : une notification permet de la rouvrir d'un geste. */
+class PackageReplacedReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        val open = PendingIntent.getActivity(
+            context, 2,
+            Intent(context, app.tunz.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = androidx.core.app.NotificationCompat.Builder(context, app.tunz.TunzApp.CHANNEL_UPDATES)
+            .setSmallIcon(app.tunz.R.drawable.ic_notification)
+            .setContentTitle("Tunz est à jour")
+            .setContentText("Version ${BuildConfig.VERSION_NAME} installée. Touche pour rouvrir l'app.")
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        runCatching { androidx.core.app.NotificationManagerCompat.from(context).notify(3001, n) }
+    }
+}

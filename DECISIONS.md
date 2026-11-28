@@ -64,6 +64,15 @@ Ce fichier liste les choix faits quand le cahier des charges ne précisait pas u
 - Playlists automatiques : Favoris, Les plus écoutés (100 premiers), Ajouts récents (50 derniers).
 - « Enregistrer la file comme playlist » ne garde que les morceaux téléchargés.
 
+## Publication et mises à jour de l'app
+
+- Dépôt **public** `RedCodeSnoo/tunz` (licence GPL-3.0, imposée par NewPipeExtractor).
+- Au lancement (option activée par défaut), l'app interroge l'API GitHub `releases/latest`. Si une version plus récente existe : bandeau en haut de la Recherche, plus un message avec le bouton « Mettre à jour ».
+- Écran *Paramètres → Mises à jour* : notes de version, bouton « Télécharger et installer ». L'APK de l'architecture du téléphone est téléchargé dans le cache, puis installé via `PackageInstaller` avec `USER_ACTION_NOT_REQUIRED` (Android 12+) et `setRequestUpdateOwnership` (Android 14+). Android peut demander une fois l'autorisation « installer des applis inconnues » et une confirmation. Ensuite, Tunz est l'installateur de référence et les mises à jour se font sans clic (testé sur l'émulateur : v1.0.0 → v1.0.1 installée sans confirmation).
+- Après la mise à jour, Android ferme l'app : une notification « Tunz est à jour » permet de la rouvrir.
+- La version debug (`app.tunz.debug`) ne s'installe pas de mise à jour : ce n'est pas le même paquet.
+- La clé de signature (RSA 4096, validité 100 ans) a été générée une seule fois. Elle est enregistrée dans les secrets GitHub et une copie se trouve dans le dossier `tunz-signing` du profil utilisateur, hors du dépôt.
+
 ## Interface
 
 - 4 onglets (Recherche, Bibliothèque, Playlists, Téléchargements) + mini-lecteur. Les Paramètres s'ouvrent depuis l'icône ⚙ en haut des onglets.
