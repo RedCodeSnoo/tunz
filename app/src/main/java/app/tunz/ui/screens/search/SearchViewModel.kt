@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -48,7 +49,13 @@ class SearchViewModel @Inject constructor(
     tracks: TrackRepository,
     downloads: DownloadRepository,
     val actions: TrackActions,
+    updates: app.tunz.data.update.AppUpdateChecker,
 ) : ViewModel() {
+    /** Version disponible sur GitHub (bandeau en haut de la recherche), ou null. */
+    val availableUpdate: StateFlow<String?> = updates.state
+        .map { (it as? app.tunz.data.update.UpdateState.Available)?.release?.version }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
 
     private val _state = MutableStateFlow(SearchUiState())
     val state: StateFlow<SearchUiState> = _state.asStateFlow()

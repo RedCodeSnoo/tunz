@@ -68,7 +68,9 @@ fun SearchScreen(
     viewModel: SearchViewModel,
     onOpenPlaylist: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenUpdates: () -> Unit,
 ) {
+    val availableUpdate by viewModel.availableUpdate.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val history by viewModel.history.collectAsStateWithLifecycle()
     val downloaded by viewModel.downloadedIds.collectAsStateWithLifecycle()
@@ -100,6 +102,19 @@ fun SearchScreen(
                 keyboardActions = KeyboardActions(onSearch = { viewModel.search(); keyboard?.hide(); focus.clearFocus() }),
             )
             IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Paramètres") }
+        }
+
+        availableUpdate?.let { v ->
+            androidx.compose.material3.Card(
+                onClick = onOpenUpdates,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            ) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Tunz $v est disponible", Modifier.weight(1f), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("Mettre à jour", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                }
+            }
         }
 
         val showSuggestions = focused && (state.query != state.submittedQuery || (state.results.isEmpty() && state.error == null && !state.loading))

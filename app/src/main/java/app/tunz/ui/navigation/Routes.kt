@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object SettingsRoute
 @Serializable data object PlayerRoute
 @Serializable data object QueueRoute
+@Serializable data object UpdateRoute
 
 /** id > 0 : playlist locale. id < 0 : playlist automatique (voir [AutoPlaylist]). */
 @Serializable data class PlaylistDetailRoute(val id: Long)

@@ -41,9 +41,11 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var player: PlayerConnection
     @Inject lateinit var accessRequester: AccessRequester
     @Inject lateinit var downloads: DownloadRepository
+    @Inject lateinit var updates: app.tunz.data.update.AppUpdateChecker
 
     private val links = Channel<String>(Channel.BUFFERED)
     private val openDownloads = Channel<Unit>(Channel.CONFLATED)
+    private val openUpdates = Channel<Unit>(Channel.CONFLATED)
     private var pendingAccess: CompletableDeferred<Boolean>? = null
 
     private val accessLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -67,6 +69,7 @@ class MainActivity : ComponentActivity() {
                     player = player,
                     incomingLinks = links.receiveAsFlow(),
                     openDownloads = openDownloads.receiveAsFlow(),
+                    openUpdates = openUpdates.receiveAsFlow(),
                     activeDownloads = active,
                 )
             }
@@ -90,7 +93,15 @@ class MainActivity : ComponentActivity() {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
-        if (savedInstanceState == null) handleIntent(intent)
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+            // Vérifie s'il existe une nouvelle version de l'app sur GitHub
+            lifecycleScope.launch {
+                if (!settings.current().autoCheckAppUpdate || updates.isDebugBuild) return@launch
+                val release = updates.check(silent = true) ?: return@launch
+                if (release.isNewer) messenger.show("Tunz ${release.version} est disponible", "Mettre à jour") { openUpdates.trySend(Unit) }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -48,13 +48,12 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
+fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenUpdates: () -> Unit) {
     val s by viewModel.settings.collectAsStateWithLifecycle()
     val version by viewModel.ytDlpVersion.collectAsStateWithLifecycle()
     val updating by viewModel.ytDlpUpdating.collectAsStateWithLifecycle()
     val storage by viewModel.storageUsed.collectAsStateWithLifecycle()
     val importReport by viewModel.importReport.collectAsStateWithLifecycle()
-    val release by viewModel.release.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -114,7 +113,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             Item("Effacer l'historique de recherche") { dialog = "history" }
 
             Section("Mise à jour de l'app")
-            Item("Vérifier les mises à jour", "Version installée : ${viewModel.appVersion}") { viewModel.checkAppUpdate() }
+            Item("Mises à jour", "Version installée : ${viewModel.appVersion} · télécharger et installer la dernière version", onClick = onOpenUpdates)
 
             Section("À propos")
             Item("Tunz", "Version ${viewModel.appVersion} · usage personnel uniquement")
@@ -155,20 +154,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             confirmLabel = "Télécharger",
             onConfirm = viewModel::downloadMissing,
             onDismiss = viewModel::dismissImport,
-        )
-    }
-    release?.let { r ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissRelease,
-            title = { Text("Nouvelle version ${r.version}") },
-            text = { Text("Une nouvelle version de Tunz est disponible. Télécharge l'APK puis installe-le par-dessus : ta bibliothèque est conservée.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(r.apkUrl ?: r.pageUrl))) }
-                    viewModel.dismissRelease()
-                }) { Text("Télécharger") }
-            },
-            dismissButton = { TextButton(onClick = viewModel::dismissRelease) { Text("Plus tard") } },
         )
     }
 }

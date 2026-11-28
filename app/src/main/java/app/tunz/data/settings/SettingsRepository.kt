@@ -51,6 +51,7 @@ data class AppSettings(
     val playbackSpeed: Float = 1f,
     val librarySort: LibrarySort = LibrarySort.DATE_ADDED,
     val lastYtDlpUpdateCheck: Long = 0L,
+    val autoCheckAppUpdate: Boolean = true,
 ) {
     val relativePath: String get() = "Music/${folderName.ifBlank { "Tunz" }}/"
 }
@@ -80,6 +81,7 @@ class SettingsRepository @Inject constructor(
         val speed = floatPreferencesKey("speed")
         val librarySort = stringPreferencesKey("library_sort")
         val lastUpdateCheck = stringPreferencesKey("last_update_check")
+        val autoCheckApp = booleanPreferencesKey("auto_check_app")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data
@@ -106,6 +108,7 @@ class SettingsRepository @Inject constructor(
                 playbackSpeed = p[Keys.speed] ?: 1f,
                 librarySort = p[Keys.librarySort]?.let { runCatching { LibrarySort.valueOf(it) }.getOrNull() } ?: LibrarySort.DATE_ADDED,
                 lastYtDlpUpdateCheck = p[Keys.lastUpdateCheck]?.toLongOrNull() ?: 0L,
+                autoCheckAppUpdate = p[Keys.autoCheckApp] ?: true,
             )
         }
         .distinctUntilChanged()
@@ -135,6 +138,7 @@ class SettingsRepository @Inject constructor(
     suspend fun setRepeatMode(v: Int) = set(Keys.repeatMode, v)
     suspend fun setPlaybackSpeed(v: Float) = set(Keys.speed, v)
     suspend fun setLibrarySort(v: LibrarySort) = set(Keys.librarySort, v.name)
+    suspend fun setAutoCheckAppUpdate(v: Boolean) = set(Keys.autoCheckApp, v)
     suspend fun setLastYtDlpUpdateCheck(v: Long) = set(Keys.lastUpdateCheck, v.toString())
 
     private fun sanitizeFolder(name: String): String =

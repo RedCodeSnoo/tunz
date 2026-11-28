@@ -68,6 +68,7 @@ fun TunzRoot(
     player: PlayerConnection,
     incomingLinks: Flow<String>,
     openDownloads: Flow<Unit>,
+    openUpdates: Flow<Unit>,
     activeDownloads: Int,
 ) {
     val nav = rememberNavController()
@@ -104,6 +105,8 @@ fun TunzRoot(
             }
         }
     }
+
+    LaunchedEffect(Unit) { openUpdates.collect { nav.navigate(UpdateRoute) { launchSingleTop = true } } }
 
     fun goTab(tab: Tab) = nav.navigate(tab.route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -151,6 +154,7 @@ fun TunzRoot(
                     viewModel = searchViewModel,
                     onOpenPlaylist = { nav.navigate(YoutubePlaylistRoute(it)) },
                     onOpenSettings = { nav.navigate(SettingsRoute) },
+                    onOpenUpdates = { nav.navigate(UpdateRoute) },
                 )
             }
             composable<LibraryRoute> { LibraryScreen(hiltViewModel(), onOpenSettings = { nav.navigate(SettingsRoute) }) }
@@ -158,7 +162,8 @@ fun TunzRoot(
                 PlaylistsScreen(hiltViewModel(), onOpen = { nav.navigate(PlaylistDetailRoute(it)) }, onOpenSettings = { nav.navigate(SettingsRoute) })
             }
             composable<DownloadsRoute> { DownloadsScreen(hiltViewModel(), onOpenSettings = { nav.navigate(SettingsRoute) }) }
-            composable<SettingsRoute> { SettingsScreen(hiltViewModel(), onBack = { nav.popBackStack() }) }
+            composable<SettingsRoute> { SettingsScreen(hiltViewModel(), onBack = { nav.popBackStack() }, onOpenUpdates = { nav.navigate(UpdateRoute) }) }
+            composable<UpdateRoute> { app.tunz.ui.screens.settings.UpdateScreen(hiltViewModel(), onBack = { nav.popBackStack() }) }
             composable<PlaylistDetailRoute> { PlaylistDetailScreen(hiltViewModel(), onBack = { nav.popBackStack() }) }
             composable<YoutubePlaylistRoute> { YoutubePlaylistScreen(hiltViewModel(), onBack = { nav.popBackStack() }) }
             composable<PlayerRoute>(

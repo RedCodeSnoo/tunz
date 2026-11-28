@@ -16,7 +16,6 @@ import app.tunz.data.library.TrackRepository
 import app.tunz.data.settings.AppSettings
 import app.tunz.data.settings.SettingsRepository
 import app.tunz.data.settings.ThemeMode
-import app.tunz.data.update.AppRelease
 import app.tunz.data.update.AppUpdateChecker
 import app.tunz.data.youtube.YoutubeRepository
 import app.tunz.player.AudioEffects
@@ -55,9 +54,6 @@ class SettingsViewModel @Inject constructor(
 
     private val _importReport = MutableStateFlow<ImportReport?>(null)
     val importReport = _importReport.asStateFlow()
-
-    private val _release = MutableStateFlow<AppRelease?>(null)
-    val release = _release.asStateFlow()
 
     private val _busy = MutableStateFlow(false)
     val busy = _busy.asStateFlow()
@@ -144,17 +140,4 @@ class SettingsViewModel @Inject constructor(
         _importReport.value = null
     }
 
-    fun checkAppUpdate() = run {
-        _busy.value = true
-        try {
-            val r = updates.check()
-            if (r.isNewer) _release.value = r else messenger.show("Tu as déjà la dernière version ($appVersion)")
-        } finally {
-            _busy.value = false
-        }
-    }
-
-    fun dismissRelease() {
-        _release.value = null
-    }
 }

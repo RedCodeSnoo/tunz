@@ -32,7 +32,7 @@ android {
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersionName
-        buildConfigField("String", "GITHUB_REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: (keystoreProps.getProperty("githubRepo") ?: "")}\"")
+        buildConfigField("String", "GITHUB_REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: (keystoreProps.getProperty("githubRepo") ?: "RedCodeSnoo/tunz")}\"")
     }
 
     signingConfigs {

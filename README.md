@@ -23,7 +23,10 @@ Le détail des choix techniques est dans [DECISIONS.md](DECISIONS.md), et le cah
 
 Au premier lancement, l'app prépare son moteur (Python + yt-dlp) et le met à jour : compte quelques secondes avant le premier téléchargement.
 
-**Mises à jour** : installe le nouvel APK par-dessus l'ancien. La bibliothèque et les playlists sont conservées, à condition que l'APK soit signé avec **la même clé** (voir plus bas). On peut aussi vérifier depuis l'app : *Paramètres → Mise à jour de l'app*.
+**Mises à jour (directement dans l'app)** : au lancement, Tunz vérifie s'il existe une nouvelle version sur GitHub et affiche un bandeau « Tunz X est disponible ». L'écran *Paramètres → Mises à jour* montre les nouveautés et un bouton **Télécharger et installer** : l'app télécharge le bon APK et l'installe elle-même.
+- La première fois, Android demande d'autoriser Tunz à installer des applications, puis de confirmer l'installation.
+- Ensuite (Android 12 et plus), Tunz devient l'installateur de l'app et les mises à jour suivantes s'installent sans confirmation.
+- La bibliothèque et les playlists sont conservées, à condition que l'APK soit signé avec **la même clé** (voir plus bas).
 
 **Si YouTube ne marche plus** (erreurs 403, « confirme que tu n'es pas un robot »…) : *Paramètres → Moteur → Mettre à jour yt-dlp*.
 
