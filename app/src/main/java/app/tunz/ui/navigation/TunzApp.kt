@@ -135,7 +135,7 @@ fun TunzRoot(
                                         BadgedBox(badge = { Badge { Text("$activeDownloads") } }) { Icon(tab.icon, tab.label) }
                                     } else Icon(tab.icon, tab.label)
                                 },
-                                label = { Text(tab.label, maxLines = 1) },
+                                label = { Text(tab.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall) },
                             )
                         }
                     }

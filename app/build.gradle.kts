@@ -63,7 +63,10 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a")
+            // Par défaut : un APK par architecture ARM. « -Ptunz.abis=x86_64 » pour un émulateur.
+            val abis = (project.findProperty("tunz.abis") as String?)?.split(",")?.map { it.trim() }
+                ?: listOf("arm64-v8a", "armeabi-v7a")
+            include(*abis.toTypedArray())
             isUniversalApk = false
         }
     }

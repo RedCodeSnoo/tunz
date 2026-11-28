@@ -74,6 +74,7 @@ fun SearchScreen(
     val downloaded by viewModel.downloadedIds.collectAsStateWithLifecycle()
     val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val context = LocalContext.current
     var focused by remember { mutableStateOf(false) }
     var pickFor by remember { mutableStateOf<SearchItem.Video?>(null) }
@@ -96,7 +97,7 @@ fun SearchScreen(
                 shape = RoundedCornerShape(28.dp),
                 colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { viewModel.search(); focus.clearFocus() }),
+                keyboardActions = KeyboardActions(onSearch = { viewModel.search(); keyboard?.hide(); focus.clearFocus() }),
             )
             IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Paramètres") }
         }
@@ -107,7 +108,7 @@ fun SearchScreen(
                 query = state.query,
                 suggestions = state.suggestions,
                 history = history,
-                onPick = { viewModel.search(it); focus.clearFocus() },
+                onPick = { viewModel.search(it); keyboard?.hide(); focus.clearFocus() },
                 onFill = viewModel::onQueryChange,
                 onRemoveHistory = viewModel::removeHistory,
                 onClearHistory = viewModel::clearHistory,

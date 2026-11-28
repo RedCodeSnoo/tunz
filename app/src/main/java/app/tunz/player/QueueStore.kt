@@ -39,3 +39,21 @@ class QueueStore @Inject constructor(
             ?.takeIf { it.items.isNotEmpty() }
     }
 }
+
+/**
+ * Les MediaItems envoyés par le MediaController à la session perdent leurs métadonnées :
+ * le service (même processus) retrouve ici l'élément complet à partir de son ID.
+ */
+@Singleton
+class PlayableRegistry @Inject constructor() {
+    private val byId = java.util.concurrent.ConcurrentHashMap<String, Playable>()
+    private val byUri = java.util.concurrent.ConcurrentHashMap<String, Playable>()
+
+    fun register(items: List<Playable>) = items.forEach {
+        byId[it.videoId] = it
+        byUri[it.uri] = it
+    }
+
+    fun get(id: String): Playable? = if (id.isEmpty()) null else byId[id]
+    fun byUri(uri: String?): Playable? = uri?.let { byUri[it] }
+}

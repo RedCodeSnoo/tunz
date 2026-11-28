@@ -63,6 +63,7 @@ class PlaybackService : MediaSessionService() {
     @Inject lateinit var messenger: Messenger
     @Inject lateinit var okHttp: OkHttpClient
     @Inject lateinit var effects: AudioEffects
+    @Inject lateinit var registry: PlayableRegistry
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var player: ExoPlayer
@@ -144,6 +145,7 @@ class PlaybackService : MediaSessionService() {
         if (player.mediaItemCount == 0) {
             val saved = withContext(Dispatchers.IO) { queueStore.load() }
             if (saved != null && player.mediaItemCount == 0) {
+                registry.register(saved.items)
                 player.setMediaItems(saved.items.map { it.toMediaItem() }, saved.index.coerceIn(0, saved.items.lastIndex), saved.positionMs)
                 // Préparation sans lecture : les morceaux locaux sont prêts immédiatement
                 if (saved.items.getOrNull(saved.index)?.isLocal == true) player.prepare()
@@ -227,6 +229,7 @@ class PlaybackService : MediaSessionService() {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             segments = emptyList()
             if (mediaItem == null) return
+            Log.d(TAG, "Transition: ${mediaItem.mediaId} « ${mediaItem.mediaMetadata.title} » (${mediaItem.localConfiguration?.uri})")
             val id = mediaItem.mediaId
             if (!isRemote(mediaItem)) {
                 scope.launch(Dispatchers.IO) { runCatching { tracks.incrementPlayCount(id) } }
@@ -334,6 +337,13 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    private fun resolveItem(item: MediaItem): MediaItem =
+        (registry.get(item.mediaId) ?: registry.byUri((item.requestMetadata.mediaUri ?: item.localConfiguration?.uri)?.toString()))
+            ?.toMediaItem() ?: run {
+            val uri = item.localConfiguration?.uri ?: item.requestMetadata.mediaUri ?: StreamResolver.streamUri(item.mediaId)
+            item.buildUpon().setUri(uri).build()
+        }
+
     private inner class SessionCallback : MediaSession.Callback {
         override fun onAddMediaItems(
             mediaSession: MediaSession,
@@ -341,11 +351,20 @@ class PlaybackService : MediaSessionService() {
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> {
             // Les MediaItems reçus d'un contrôleur perdent leur URI : on la reconstruit
-            val resolved = mediaItems.map { item ->
-                val uri = item.localConfiguration?.uri ?: item.requestMetadata.mediaUri ?: StreamResolver.streamUri(item.mediaId)
-                item.buildUpon().setUri(uri).build()
-            }.toMutableList()
+            val resolved = mediaItems.map { resolveItem(it) }.toMutableList()
             return Futures.immediateFuture(resolved)
+        }
+
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            return Futures.immediateFuture(
+                MediaSession.MediaItemsWithStartPosition(mediaItems.map { resolveItem(it) }, startIndex, startPositionMs)
+            )
         }
 
         override fun onPlaybackResumption(

@@ -42,6 +42,7 @@ class PlayerConnection @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: SettingsRepository,
     val sleepTimer: SleepTimer,
+    private val registry: PlayableRegistry,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var controller: MediaController? = null
@@ -126,6 +127,7 @@ class PlayerConnection @Inject constructor(
         withController { c ->
             if (shuffle != null) c.shuffleModeEnabled = shuffle
             val start = if (shuffle == true) items.indices.random() else startIndex.coerceIn(0, items.lastIndex)
+            registry.register(items)
             c.setMediaItems(items.map { it.toMediaItem() }, start, 0)
             c.prepare()
             c.play()
@@ -137,6 +139,7 @@ class PlayerConnection @Inject constructor(
             play(items)
             return@withController
         }
+        registry.register(items)
         c.addMediaItems((c.currentMediaItemIndex + 1).coerceAtMost(c.mediaItemCount), items.map { it.toMediaItem() })
     }
 
@@ -145,6 +148,7 @@ class PlayerConnection @Inject constructor(
             play(items)
             return@withController
         }
+        registry.register(items)
         c.addMediaItems(items.map { it.toMediaItem() })
     }
 
@@ -205,8 +209,10 @@ class PlayerConnection @Inject constructor(
         for (i in 0 until c.mediaItemCount) {
             val item = c.getMediaItemAt(i)
             if (item.mediaId == updated.videoId) {
-                val old = Playable.from(item)
-                c.replaceMediaItem(i, old.copy(title = updated.title, artist = updated.artist).toMediaItem())
+                val old = registry.get(item.mediaId) ?: Playable.from(item)
+                val new = old.copy(title = updated.title, artist = updated.artist)
+                registry.register(listOf(new))
+                c.replaceMediaItem(i, new.toMediaItem())
             }
         }
     }
@@ -216,7 +222,10 @@ class PlayerConnection @Inject constructor(
         for (i in 0 until c.mediaItemCount) {
             if (i == c.currentMediaItemIndex) continue
             val item = c.getMediaItemAt(i)
-            if (item.mediaId == local.videoId && !Playable.from(item).isLocal) c.replaceMediaItem(i, local.toMediaItem())
+            if (item.mediaId == local.videoId && !Playable.from(item).isLocal) {
+                registry.register(listOf(local))
+                c.replaceMediaItem(i, local.toMediaItem())
+            }
         }
     }
 
