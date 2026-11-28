@@ -12,4 +12,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent { Text("Tunz") }
     }
+
+    companion object {
+        const val EXTRA_OPEN_DOWNLOADS = "open_downloads"
+    }
 }
