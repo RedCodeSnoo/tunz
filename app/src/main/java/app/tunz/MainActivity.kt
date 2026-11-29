@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val s by settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
             val active by downloads.downloads.map { list -> list.count { it.isActive } }.collectAsStateWithLifecycle(initialValue = 0)
-            TunzTheme(themeMode = s.themeMode, dynamicColor = s.dynamicColor) {
+            TunzTheme(themeMode = s.themeMode, dynamicColor = s.dynamicColor, backgroundPath = s.backgroundPath, backgroundDim = s.backgroundDim) {
                 TunzRoot(
                     messenger = messenger,
                     player = player,

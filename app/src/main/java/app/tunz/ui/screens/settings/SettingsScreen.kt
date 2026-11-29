@@ -61,6 +61,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenUpdat
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> uri?.let(viewModel::export) }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(viewModel::import) }
+    val pickBackground = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(viewModel::setBackground) }
     val rescan = rememberAudioPermissionAction(onDenied = viewModel::rescan, onGranted = viewModel::rescan)
 
     Column(Modifier.fillMaxSize()) {
@@ -97,6 +98,22 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenUpdat
             Section("Apparence")
             Item("Thème", when (s.themeMode) { ThemeMode.SYSTEM -> "Système"; ThemeMode.LIGHT -> "Clair"; ThemeMode.DARK -> "Sombre" }) { dialog = "theme" }
             SwitchItem("Couleurs dynamiques (Material You)", "Couleurs tirées du fond d'écran", s.dynamicColor, viewModel::setDynamicColor)
+            Item("Image de fond", if (s.backgroundPath != null) "Changer l'image (depuis la galerie)" else "Choisir une image dans la galerie") {
+                pickBackground.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+            if (s.backgroundPath != null) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    var dim by remember(s.backgroundDim) { mutableStateOf(s.backgroundDim) }
+                    Text("Assombrissement de l'image : ${(dim * 100).toInt()} %", style = MaterialTheme.typography.bodyLarge)
+                    androidx.compose.material3.Slider(
+                        value = dim,
+                        onValueChange = { dim = it },
+                        onValueChangeFinished = { viewModel.setBackgroundDim(dim) },
+                        valueRange = 0.2f..0.9f,
+                    )
+                }
+                Item("Retirer l'image de fond", onClick = viewModel::removeBackground)
+            }
 
             Section("Moteur")
             Item("Version de yt-dlp", version ?: "Initialisation…")

@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
@@ -113,7 +114,7 @@ class PlaylistDetailViewModel @Inject constructor(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PlaylistDetailScreen(viewModel: PlaylistDetailViewModel, onBack: () -> Unit) {
+fun PlaylistDetailScreen(viewModel: PlaylistDetailViewModel, onBack: () -> Unit, onAddTracks: (Long) -> Unit) {
     val header by viewModel.header.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
     val player by viewModel.actions.player.state.collectAsStateWithLifecycle()
@@ -145,6 +146,7 @@ fun PlaylistDetailScreen(viewModel: PlaylistDetailViewModel, onBack: () -> Unit)
             actions = {
                 if (editable) OverflowMenu(
                     listOf(
+                        MenuAction("Ajouter des morceaux…") { onAddTracks(viewModel.id) },
                         MenuAction("Modifier le nom et la description…") { editing = true },
                         MenuAction("Choisir une image de pochette…") { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                         MenuAction("Pochette automatique (mosaïque)") { viewModel.setCover(null) },
@@ -176,12 +178,19 @@ fun PlaylistDetailScreen(viewModel: PlaylistDetailViewModel, onBack: () -> Unit)
                             Icon(Icons.Default.Shuffle, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Aléatoire")
                         }
                     }
+                    if (editable) {
+                        Spacer(Modifier.size(8.dp))
+                        androidx.compose.material3.OutlinedButton(onClick = { onAddTracks(viewModel.id) }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(androidx.compose.material.icons.Icons.Default.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                            Text("Ajouter des morceaux")
+                        }
+                    }
                 }
             }
             if (tracks != null && local.isEmpty()) {
                 item(key = "empty") {
                     Text(
-                        if (editable) "Playlist vide. Ajoute des morceaux depuis la Bibliothèque, la Recherche ou le lecteur." else "Rien ici pour l'instant.",
+                        if (editable) "Playlist vide. Appuie sur « Ajouter des morceaux » pour en cocher plusieurs d'un coup." else "Rien ici pour l'instant.",
                         Modifier.fillMaxWidth().padding(32.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

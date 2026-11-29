@@ -164,7 +164,10 @@ fun TunzRoot(
             composable<DownloadsRoute> { DownloadsScreen(hiltViewModel(), onOpenSettings = { nav.navigate(SettingsRoute) }) }
             composable<SettingsRoute> { SettingsScreen(hiltViewModel(), onBack = { nav.popBackStack() }, onOpenUpdates = { nav.navigate(UpdateRoute) }) }
             composable<UpdateRoute> { app.tunz.ui.screens.settings.UpdateScreen(hiltViewModel(), onBack = { nav.popBackStack() }) }
-            composable<PlaylistDetailRoute> { PlaylistDetailScreen(hiltViewModel(), onBack = { nav.popBackStack() }) }
+            composable<PlaylistDetailRoute> {
+                PlaylistDetailScreen(hiltViewModel(), onBack = { nav.popBackStack() }, onAddTracks = { nav.navigate(AddTracksRoute(it)) })
+            }
+            composable<AddTracksRoute> { app.tunz.ui.screens.playlists.AddTracksScreen(hiltViewModel(), onBack = { nav.popBackStack() }) }
             composable<YoutubePlaylistRoute> { YoutubePlaylistScreen(hiltViewModel(), onBack = { nav.popBackStack() }) }
             composable<PlayerRoute>(
                 enterTransition = { slideInVertically { it } },

@@ -59,14 +59,14 @@ jobs:
           TUNZ_VERSION_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          ./gradlew --no-daemon assembleRelease -Ptunz.abis=arm64-v8a,armeabi-v7a,x86_64
 
       - name: Renommer les APK
         id: apks
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p dist
-          for abi in arm64-v8a armeabi-v7a; do
+          for abi in arm64-v8a armeabi-v7a x86_64; do
             src=$(ls app/build/outputs/apk/release/*-"$abi"-release.apk)
             cp "$src" "dist/tunz-${VERSION}-${abi}.apk"
           done
@@ -74,20 +74,31 @@ jobs:
           # Vérifie que les APK sont bien signés avec la clé de release
           "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs dist/tunz-${VERSION}-arm64-v8a.apk | head -5 || true
 
+      # Les notes de version = message du tag annoté (git tag -a v1.2.0 -m "Nouveautés…"),
+      # affichées aussi dans l'écran Mises à jour de l'app
+      - name: Préparer les notes de version
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          {
+            git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/-----BEGIN PGP/,$d'
+            echo
+            echo "## Installation"
+            echo "- **arm64-v8a** : presque tous les téléphones récents (à prendre en priorité)."
+            echo "- **armeabi-v7a** : vieux téléphones 32 bits."
+            echo "- **x86_64** : émulateurs Android sur PC."
+            echo
+            echo "Déjà installée ? Mets à jour depuis l'app : Paramètres → Mises à jour. Ta bibliothèque et tes playlists sont conservées."
+          } > notes.md
+          cat notes.md
+
       - name: Publier la Release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v3
         with:
           name: Tunz ${{ github.ref_name }}
-          generate_release_notes: true
           files: dist/*.apk
-          body: |
-            ## Installation
-            - **arm64-v8a** : presque tous les téléphones récents (à prendre en priorité).
-            - **armeabi-v7a** : vieux téléphones 32 bits.
-
-            Télécharge l'APK sur le téléphone, ouvre-le et autorise « sources inconnues » si Android le demande.
-            Les mises à jour s'installent par-dessus sans perdre la bibliothèque ni les playlists.
+          body_path: notes.md
 
       - name: Supprimer la clé
         if: always()

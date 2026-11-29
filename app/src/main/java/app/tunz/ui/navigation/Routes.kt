@@ -16,6 +16,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class YoutubePlaylistRoute(val playlistId: String)
 
+@Serializable data class AddTracksRoute(val playlistId: Long)
+
 enum class AutoPlaylist(val id: Long, val title: String) {
     FAVORITES(-1, "Favoris"),
     MOST_PLAYED(-2, "Les plus écoutés"),

@@ -113,17 +113,17 @@ Puis lance `.\gradlew.bat assembleRelease`. Les APK sont dans `app\build\outputs
 ## 3. Publier une nouvelle version
 
 1. Commite et pousse tes changements sur GitHub.
-2. Crée un tag de version qui commence par `v`, puis pousse-le :
+2. Crée un tag de version qui commence par `v`, avec les nouveautés en message (elles s'affichent dans la Release et dans l'écran *Mises à jour* de l'app), puis pousse-le :
 
 ```powershell
-git tag v1.0.0
+git tag -a v1.0.0 -m "Nouveautés : …"
 ```
 
 ```powershell
 git push origin v1.0.0
 ```
 
-3. GitHub Actions (workflow `.github/workflows/release.yml`) compile l'app, la signe avec ta clé et publie une Release `Tunz v1.0.0` avec deux APK : `arm64-v8a` et `armeabi-v7a`. Suis l'avancement dans l'onglet **Actions** (10 à 15 minutes).
+3. GitHub Actions (workflow `.github/workflows/release.yml`) compile l'app, la signe avec ta clé et publie une Release `Tunz v1.0.0` avec trois APK : `arm64-v8a`, `armeabi-v7a` et `x86_64` (émulateurs). Suis l'avancement dans l'onglet **Actions** (10 à 15 minutes).
 4. Pour la version suivante, augmente le numéro (`v1.0.1`, `v1.1.0`…) : le numéro de version Android est calculé à partir du tag, une mise à jour doit donc toujours avoir un tag plus grand.
 
 En cas d'échec « Le secret … est manquant », vérifie l'étape 2.c.

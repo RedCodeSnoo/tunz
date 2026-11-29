@@ -14,7 +14,7 @@ Ce fichier liste les choix faits quand le cahier des charges ne précisait pas u
 - **compileSdk 37.2** (Compose 1.13 l'exige) et **targetSdk 37** (Android 17, dernière version stable). minSdk 29.
 - **R8 activé en release** (`proguard-rules.pro` conserve NewPipeExtractor, Rhino, nanojson, protobuf, youtubedl-android et Jackson) : l'APK passe d'environ 121 Mo à environ 66 Mo. Testé sur l'émulateur : la recherche, le streaming et le téléchargement fonctionnent en version minifiée.
 - `extractNativeLibs="true"` dans le manifeste et `useLegacyPackaging = true` pour les jniLibs, comme le demande youtubedl-android. AGP affiche un avertissement sur l'attribut du manifeste, sans conséquence.
-- Un APK par architecture (arm64-v8a, armeabi-v7a). Pour tester sur un émulateur : `gradlew assembleDebug -Ptunz.abis=x86_64`.
+- Un APK par architecture : arm64-v8a, armeabi-v7a, et depuis la v1.1.0 aussi **x86_64** pour les émulateurs (l'APK ARM y tourne par traduction binaire, mais ffmpeg y échoue). La mise à jour intégrée choisit l'APK correspondant à l'appareil. Pour tester sur un émulateur : `gradlew assembleDebug -Ptunz.abis=x86_64`.
 - La version de l'app vient du tag Git en CI (`v1.2.3` → versionName 1.2.3, versionCode 10203). Le build debug a le suffixe `.debug` : il s'installe à côté de la version release.
 - Le projet est dans le dossier qui contient `CAHIER_DES_CHARGES.md` (et non dans `C:\dev\tunz`, qui n'existait pas).
 
@@ -74,6 +74,9 @@ Ce fichier liste les choix faits quand le cahier des charges ne précisait pas u
 - La clé de signature (RSA 4096, validité 100 ans) a été générée une seule fois. Elle est enregistrée dans les secrets GitHub et une copie se trouve dans le dossier `tunz-signing` du profil utilisateur, hors du dépôt.
 
 ## Interface
+
+- **Image de fond** (*Paramètres → Apparence*) : choisie dans la galerie via le sélecteur de photos d'Android (aucune permission demandée), recopiée et réduite à 2000 px au maximum dans le stockage interne de l'app. Un voile de la couleur du thème (assombrissement réglable de 20 à 90 %, 60 % par défaut) garde le texte lisible. Les fonds des écrans deviennent transparents ; les menus, dialogues et la barre du bas restent opaques.
+- **Ajout groupé dans une playlist** : bouton « Ajouter des morceaux » dans chaque playlist, avec deux onglets. Côté *Bibliothèque*, on coche plusieurs morceaux, avec un filtre et « Tout ». Côté *YouTube*, on cherche ou on colle le lien d'une playlist YouTube (toutes ses vidéos sont alors cochées), puis on coche. Les morceaux locaux sont ajoutés tout de suite ; les vidéos sont téléchargées puis rangées automatiquement dans la playlist. Les morceaux déjà présents sont grisés.
 
 - 4 onglets (Recherche, Bibliothèque, Playlists, Téléchargements) + mini-lecteur. Les Paramètres s'ouvrent depuis l'icône ⚙ en haut des onglets.
 - Mini-lecteur : glisser vers la gauche → suivant, vers la droite → précédent, toucher → lecteur plein écran.

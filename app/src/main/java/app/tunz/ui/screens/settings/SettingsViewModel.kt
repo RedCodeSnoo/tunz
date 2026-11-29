@@ -44,6 +44,7 @@ class SettingsViewModel @Inject constructor(
     private val youtube: YoutubeRepository,
     private val updates: AppUpdateChecker,
     private val effects: AudioEffects,
+    private val covers: app.tunz.data.library.Covers,
     private val messenger: Messenger,
 ) : ViewModel() {
     val settings: StateFlow<AppSettings> = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
@@ -82,6 +83,16 @@ class SettingsViewModel @Inject constructor(
     fun setResumeOnHeadset(v: Boolean) = run { repo.setResumeOnHeadset(v) }
     fun setTheme(v: ThemeMode) = run { repo.setThemeMode(v) }
     fun setDynamicColor(v: Boolean) = run { repo.setDynamicColor(v) }
+    fun setBackground(uri: Uri) = run {
+        val path = covers.saveBackground(uri) ?: throw app.tunz.core.UserFacingException("Impossible d'utiliser cette image.")
+        repo.setBackgroundPath(path)
+        messenger.show("Image de fond appliquée")
+    }
+    fun removeBackground() = run {
+        repo.setBackgroundPath(null)
+        covers.deleteBackgrounds()
+    }
+    fun setBackgroundDim(v: Float) = run { repo.setBackgroundDim(v) }
     fun setAutoUpdate(v: Boolean) = run { repo.setAutoUpdateYtDlp(v) }
 
     fun updateYtDlp() = run {

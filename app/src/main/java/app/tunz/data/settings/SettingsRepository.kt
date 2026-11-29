@@ -52,6 +52,8 @@ data class AppSettings(
     val librarySort: LibrarySort = LibrarySort.DATE_ADDED,
     val lastYtDlpUpdateCheck: Long = 0L,
     val autoCheckAppUpdate: Boolean = true,
+    val backgroundPath: String? = null,
+    val backgroundDim: Float = 0.6f,
 ) {
     val relativePath: String get() = "Music/${folderName.ifBlank { "Tunz" }}/"
 }
@@ -82,6 +84,8 @@ class SettingsRepository @Inject constructor(
         val librarySort = stringPreferencesKey("library_sort")
         val lastUpdateCheck = stringPreferencesKey("last_update_check")
         val autoCheckApp = booleanPreferencesKey("auto_check_app")
+        val background = stringPreferencesKey("background_path")
+        val backgroundDim = floatPreferencesKey("background_dim")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data
@@ -109,6 +113,8 @@ class SettingsRepository @Inject constructor(
                 librarySort = p[Keys.librarySort]?.let { runCatching { LibrarySort.valueOf(it) }.getOrNull() } ?: LibrarySort.DATE_ADDED,
                 lastYtDlpUpdateCheck = p[Keys.lastUpdateCheck]?.toLongOrNull() ?: 0L,
                 autoCheckAppUpdate = p[Keys.autoCheckApp] ?: true,
+                backgroundPath = p[Keys.background]?.takeIf { it.isNotBlank() },
+                backgroundDim = p[Keys.backgroundDim] ?: 0.6f,
             )
         }
         .distinctUntilChanged()
@@ -139,6 +145,8 @@ class SettingsRepository @Inject constructor(
     suspend fun setPlaybackSpeed(v: Float) = set(Keys.speed, v)
     suspend fun setLibrarySort(v: LibrarySort) = set(Keys.librarySort, v.name)
     suspend fun setAutoCheckAppUpdate(v: Boolean) = set(Keys.autoCheckApp, v)
+    suspend fun setBackgroundPath(v: String?) = set(Keys.background, v.orEmpty())
+    suspend fun setBackgroundDim(v: Float) = set(Keys.backgroundDim, v.coerceIn(0.2f, 0.9f))
     suspend fun setLastYtDlpUpdateCheck(v: Long) = set(Keys.lastUpdateCheck, v.toString())
 
     private fun sanitizeFolder(name: String): String =

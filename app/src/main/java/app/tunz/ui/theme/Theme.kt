@@ -10,6 +10,13 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+import java.io.File
 import app.tunz.data.settings.ThemeMode
 
 private val LightColors = lightColorScheme(
@@ -28,6 +35,8 @@ private val DarkColors = darkColorScheme(
 fun TunzTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = true,
+    backgroundPath: String? = null,
+    backgroundDim: Float = 0.6f,
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) {
@@ -42,5 +51,21 @@ fun TunzTheme(
         dark -> DarkColors
         else -> LightColors
     }
-    MaterialTheme(colorScheme = colors, content = content)
+    if (backgroundPath == null) {
+        MaterialTheme(colorScheme = colors, content = content)
+        return
+    }
+    // Image de fond : les surfaces deviennent transparentes, un voile garde le texte lisible
+    MaterialTheme(colorScheme = colors.copy(background = Color.Transparent, surface = Color.Transparent)) {
+        Box(Modifier.fillMaxSize().background(colors.background)) {
+            AsyncImage(
+                model = File(backgroundPath),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            Box(Modifier.fillMaxSize().background(colors.background.copy(alpha = backgroundDim)))
+            content()
+        }
+    }
 }

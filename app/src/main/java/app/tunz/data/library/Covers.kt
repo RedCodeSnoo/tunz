@@ -68,6 +68,27 @@ class Covers @Inject constructor(
         fileFor(videoId).delete()
     }
 
+    /** Copie l'image de fond choisie dans la galerie (redimensionnée), renvoie son chemin. */
+    suspend fun saveBackground(uri: Uri): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching null
+            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+            var sample = 1
+            while (maxOf(opts.outWidth, opts.outHeight) / (sample * 2) >= 2000) sample *= 2
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+                ?: return@runCatching null
+            context.filesDir.listFiles { f -> f.name.startsWith("background_") }?.forEach { it.delete() }
+            val f = File(context.filesDir, "background_${System.currentTimeMillis()}.jpg")
+            f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+            f.absolutePath
+        }.getOrNull()
+    }
+
+    fun deleteBackgrounds() {
+        context.filesDir.listFiles { f -> f.name.startsWith("background_") }?.forEach { it.delete() }
+    }
+
     /** Copie une image choisie par l'utilisateur comme pochette de playlist. */
     suspend fun savePlaylistCover(playlistId: Long, uri: Uri): String? = withContext(Dispatchers.IO) {
         runCatching {
